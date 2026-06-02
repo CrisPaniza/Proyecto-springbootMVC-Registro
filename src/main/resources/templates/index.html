@@ -1,0 +1,103 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios</title>
+    <th:block th:replace="plantillas/partes :: estilos"></th:block>
+</head>
+<body>
+<header th:replace="plantillas/partes :: cabecero"></header>
+
+<div class="contenido">
+    <div class="pagina-titulo">
+        <h2>Lista de Usuarios</h2>
+        <a th:href="@{/agregar}" class="btn btn-primario">+ Agregar Usuario</a>
+    </div>
+
+    <!-- BUSCADOR -->
+    <div style="margin-bottom: 1rem;">
+        <input type="text" id="buscador" placeholder="Buscar por cédula, nombre o email..."
+               oninput="filtrarTabla()"
+               style="
+                   width: 100%;
+                   max-width: 420px;
+                   padding: 0.6rem 1rem;
+                   background: rgba(255,255,255,0.08);
+                   border: 1px solid rgba(255,255,255,0.18);
+                   border-radius: 10px;
+                   font-size: 0.9rem;
+                   color: #fff;
+                   font-family: inherit;
+                   outline: none;
+                   transition: all 0.2s;
+               "
+               onfocus="this.style.borderColor='rgba(96,165,250,0.65)'; this.style.background='rgba(255,255,255,0.13)'"
+               onblur="this.style.borderColor='rgba(255,255,255,0.18)'; this.style.background='rgba(255,255,255,0.08)'"
+        />
+    </div>
+
+    <div class="card">
+        <div class="card-header">Usuarios registrados &nbsp;<span id="contador"></span></div>
+        <div class="tabla-contenedor">
+            <div th:if="${usuarios != null and !usuarios.empty}">
+                <table id="tablaUsuarios">
+                    <thead>
+                    <tr>
+                        <th>Cédula</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u: ${usuarios}">
+                        <td th:text="${u.cedula}"></td>
+                        <td th:text="${u.nombre}"></td>
+                        <td th:text="${u.email}"></td>
+                        <td>
+                            <div class="acciones">
+                                <a th:href="@{/editar/{cedula}(cedula=${u.cedula})}" class="btn btn-secundario">Editar</a>
+                                <a th:href="@{/eliminar/{cedula}(cedula=${u.cedula})}" class="btn btn-peligro"
+                                   onclick="return confirm('¿Eliminar este usuario?')">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p id="sinResultados" style="display:none; text-align:center; padding:2rem; color:rgba(255,255,255,0.5);">
+                    No se encontraron resultados.
+                </p>
+            </div>
+            <div th:if="${usuarios == null or usuarios.empty}" class="tabla-vacia">
+                <p>No hay usuarios registrados aún.</p>
+                <a th:href="@{/agregar}" class="btn btn-primario">Agregar el primero</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="plantillas/partes :: pie"></footer>
+
+<script>
+    function filtrarTabla() {
+        const texto = document.getElementById('buscador').value.toLowerCase();
+        const filas = document.querySelectorAll('#tablaUsuarios tbody tr');
+        let visibles = 0;
+
+        filas.forEach(fila => {
+            const contenido = fila.textContent.toLowerCase();
+            const mostrar = contenido.includes(texto);
+            fila.style.display = mostrar ? '' : 'none';
+            if (mostrar) visibles++;
+        });
+
+        document.getElementById('sinResultados').style.display = visibles === 0 ? 'block' : 'none';
+        document.getElementById('contador').textContent = '(' + visibles + ' encontrados)';
+    }
+
+    // Inicializar contador
+    window.onload = () => filtrarTabla();
+</script>
+</body>
+</html>
